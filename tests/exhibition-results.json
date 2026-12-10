@@ -1,0 +1,45 @@
+{
+  "http": 200,
+  "mqttToWebSocketMs": {
+    "samples": 30,
+    "min": 1,
+    "median": 2,
+    "p95": 50,
+    "max": 54
+  },
+  "mqttToDomMs": {
+    "samples": 30,
+    "min": 10,
+    "median": 20,
+    "p95": 69,
+    "max": 69
+  },
+  "exhibition": [
+    "exhibition sections and responsive viewport",
+    "DS18B20 gating, bad values and stale data",
+    "noise classes, sustained events and stale data",
+    "valid SQLite chart samples, minute deduplication and chart rendering",
+    "server alert priority, duplicate suppression, acknowledgment distinct from resolution",
+    "audio enable, test pattern request and disable in headless Chrome",
+    "alert remains active during disconnect and revalidates after reconnect",
+    "prior-format SQLite record preserved by migration and new alert/surface data survive Node-RED restart"
+  ],
+  "verified": [
+    "Mosquitto ACL and authentication",
+    "numeric validation",
+    "all live project topics",
+    "browser snapshots",
+    "mobile viewport",
+    "segmented gas dials, needle travel, hidden ADC and bed priority",
+    "full-card active and idle colors",
+    "climate state and measurement trends",
+    "local history, paging, motion exclusion, clear confirmation and resumed history",
+    "LWT and recovery",
+    "stale readings",
+    "independent pulse and SpO2 measurements, invalid data, contact removal and clean snapshots",
+    "MAX30102 diagnostics and blocking stale readings",
+    "room controls, command confirmation, unavailable controls and fan safety",
+    "nurse call clearing, stale call rejection and recorded state change",
+    "history persisted across a Node-RED process restart"
+  ]
+}

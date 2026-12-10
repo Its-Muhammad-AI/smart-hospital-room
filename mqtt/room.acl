@@ -1,0 +1,9 @@
+user room01
+topic write anas_room1/+
+topic read anas_room1/control/set
+topic write anas_room1/control/result
+
+user dashboard
+topic read anas_room1/+
+topic write anas_room1/control/set
+topic read anas_room1/control/result

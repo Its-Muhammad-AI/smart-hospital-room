@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Smart Hospital - Room 01</title>
+<style>
+:root {
+  --bg:#090b10; --panel:#151a23; --inner:#191e28; --line:#3b4454;
+  --ink:#f4f6fa; --muted:#b2bbc9; --dim:#858e9f;
+  --green:#48e987; --cyan:#48c1fc; --amber:#ffbf32; --red:#ff6572; --violet:#a49aff;
+  color-scheme:dark;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body {
+  margin:0; min-height:100vh; color:var(--ink); font:15px/1.4 'Segoe UI',system-ui,sans-serif;
+  background:radial-gradient(ellipse at 0 0,#12202c 0,transparent 29%),
+    radial-gradient(ellipse at 100% 100%,#131226 0,transparent 32%),var(--bg);
+}
+button { color:inherit; font:inherit; }
+button:focus-visible { outline:2px solid var(--cyan); outline-offset:4px; }
+h1,h2,h3,p { margin:0; }
+main { max-width:1520px; margin:auto; padding:25px 28px 28px; }
+.topbar { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; margin-bottom:25px; }
+.brand,.heading,.head-start,.head-right,.chip { display:flex; align-items:center; gap:13px; }
+.head-right { justify-content:flex-end; gap:9px; }
+h1 { font-size:clamp(21px,2.1vw,30px); line-height:1.12; letter-spacing:-.035em; }
+h2 { font-size:clamp(18px,1.7vw,25px); line-height:1.15; letter-spacing:-.025em; }
+.subtitle,.sub { color:var(--muted); font-size:13px; margin-top:4px; }
+.brand .subtitle { font-size:14px; }
+.icon {
+  display:grid; place-items:center; flex:none; width:53px; height:53px; border-radius:17px;
+  color:var(--signal,var(--accent,var(--dim)));
+  background:color-mix(in srgb,currentColor 17%,#16202b);
+}
+.icon svg,.small-icon { width:27px; height:27px; }
+.glyph { fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; }
+.logo { --accent:#ff557c; width:61px; height:60px; border:1px solid #365570; background:#182437; }
+.logo svg { width:34px; height:34px; }
+.chip {
+  width:max-content; max-width:100%; min-height:36px; padding:7px 12px; gap:7px;
+  border:1px solid #383e4a; border-radius:999px; background:#171b23; font-weight:650;
+  font-size:13px; white-space:nowrap;
+}
+.chip .small-icon { width:18px; height:18px; flex:none; }
+.clock { font-variant-numeric:tabular-nums; }
+.transport { color:var(--muted); }
+.room-status { padding:10px 16px; justify-content:center; font-size:14px; }
+.room-status strong { font-weight:650; }
+.chip[data-tone=active],.chip[data-tone=vent],.chip[data-tone=alert],.chip[data-tone=danger] {
+  border-color:color-mix(in srgb,var(--signal) 40%,var(--line));
+  background:color-mix(in srgb,var(--signal) 11%,#15171d);
+}
+.dot {
+  display:inline-block; width:10px; height:10px; flex:none; border-radius:50%;
+  color:var(--signal,var(--dim)); background:currentColor;
+}
+.tile[data-tone=active] .dot,.chip[data-tone=active] .dot,.chip[data-tone=alert] .dot,.chip[data-tone=danger] .dot {
+  box-shadow:0 0 11px color-mix(in srgb,currentColor 72%,transparent);
+}
+.grid-top,.grid-mid,.grid-bottom { display:grid; gap:17px; margin-bottom:18px; }
+.grid-top { grid-template-columns:minmax(0,1.22fr) minmax(0,1fr); }
+.grid-mid { grid-template-columns:minmax(0,3.05fr) repeat(4,minmax(0,1fr)); }
+.grid-bottom { grid-template-columns:minmax(0,1.85fr) minmax(0,1fr); align-items:start; margin-bottom:0; }
+.card,.tile,.climate-item,.vital {
+  min-width:0; border:1px solid var(--line); border-radius:23px;
+  background:linear-gradient(143deg,#222936,#171b24 61%,#12161f);
+  box-shadow:inset 0 1px #ffffff0d,0 9px 24px #0003;
+}
+.card { padding:17px 20px 20px; }
+.card > .heading { justify-content:space-between; gap:12px; margin-bottom:16px; }
+.card > .heading .head-start { min-width:0; }
+.safety,.climate-card { min-height:310px; }
+.safety { --accent:var(--green); }
+.climate-card,.motion,.bed-card,.climate-item { --accent:var(--cyan); }
+.nurse,.light { --accent:var(--amber); }
+.fan { --accent:var(--green); }
+.events-card,.vitals-card,.vital { --accent:var(--violet); }
+[data-tone] { --signal:var(--dim); }
+[data-tone=active] { --signal:var(--accent,var(--green)); }
+[data-tone=vent] { --signal:var(--cyan); }
+[data-tone=alert] { --signal:var(--amber); }
+[data-tone=danger] { --signal:var(--red); }
+.card,.tile,.climate-item,.vital,.gauge,.chip {
+  transition:background-color .25s,border-color .25s,box-shadow .25s,color .25s;
+}
+.card[data-tone=active],.card[data-tone=vent],.card[data-tone=alert],.card[data-tone=danger] {
+  border-color:color-mix(in srgb,var(--signal) 18%,var(--line));
+  box-shadow:inset 0 1px #ffffff12,0 9px 24px #0003;
+}
+.tile[data-tone=active],.bed-card[data-tone=alert],.climate-item[data-tone=active],
+.climate-item[data-tone=alert],.vital[data-tone=active] {
+  border-color:color-mix(in srgb,var(--signal) 34%,var(--line));
+  background:linear-gradient(145deg,color-mix(in srgb,var(--signal) 11%,#1a1d25),#131720 82%);
+  box-shadow:inset 0 0 20px color-mix(in srgb,var(--signal) 4%,transparent);
+}
+.tile[data-tone=idle],.tile[data-tone=unavailable],.bed-card[data-tone=idle],.bed-card[data-tone=unavailable],
+.climate-item[data-tone=unavailable],.vital[data-tone=unavailable] {
+  border-color:#3c414a; background:linear-gradient(145deg,#252931,#161920 81%);
+  box-shadow:inset 0 1px #ffffff09,0 6px 17px #0003;
+}
+.tile[data-tone=idle] .tile-value,.tile[data-tone=unavailable] .tile-value { color:var(--muted); }
+.state-chip { color:var(--signal); }
+.safety-panel,.bed-content {
+  border:1px solid var(--line); border-radius:19px; background:linear-gradient(140deg,#1d222c,#151923);
+  box-shadow:inset 0 1px #ffffff08;
+}
+.safety-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:7px 12px; }
+.gauge,.climate-item { display:block; width:100%; min-width:0; cursor:pointer; }
+.gauge { --accent:var(--green); position:relative; background:none; border:1px solid transparent; border-radius:14px; text-align:center; padding:3px 6px 8px; }
+.gauge + .gauge::before { content:''; position:absolute; left:-9px; top:10px; bottom:10px; border-left:1px solid var(--line); pointer-events:none; }
+.gauge[data-tone=alert],.gauge[data-tone=danger] {
+  background:color-mix(in srgb,var(--signal) 6%,transparent);
+  border-color:color-mix(in srgb,var(--signal) 30%,transparent);
+}
+.gauge:hover,.climate-item:hover { border-color:color-mix(in srgb,var(--signal) 68%,var(--line)); }
+.gauge-dial { display:block; width:100%; height:145px; margin:auto; overflow:visible; }
+.dial-bands { opacity:.83; transition:opacity .25s; }
+.dial-needle { transform-origin:102px 96px; transform:rotate(var(--needle-angle,-110deg)); transition:transform .35s ease; stroke:#f2f7fb; stroke-width:4; stroke-linecap:round; }
+.dial-hub { fill:#142029; stroke:var(--signal); stroke-width:3; }
+.dial-pictogram { color:#a8d8f4; }
+.dial-pictogram.leaf { color:#a5e5b9; }
+.gauge[data-tone=unavailable] .dial-bands { opacity:.32; }
+.gauge[data-tone=unavailable] .dial-needle { visibility:hidden; }
+.gauge-label { display:block; font-weight:750; font-size:18px; line-height:1.18; }
+.gauge-detail { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+.reading-note { display:flex; align-items:center; justify-content:center; gap:5px; color:var(--signal); font-size:12px; font-weight:650; margin-top:5px; }
+.reading-note .small-icon { width:15px; height:15px; }
+.gas-legend { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:9px 0 0; padding:7px 3px; list-style:none; border:1px solid var(--line); border-radius:13px; background:#191e28; }
+.gas-legend li { display:flex; align-items:center; justify-content:center; gap:7px; color:var(--muted); font-size:12px; }
+.gas-legend li + li { border-left:1px solid var(--line); }
+.gas-legend span { width:8px; height:8px; flex:none; border-radius:50%; background:var(--signal); }
+.climate { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.climate-item { min-height:194px; border-radius:19px; padding:15px 16px; text-align:left; }
+.climate-top,.scale { display:flex; justify-content:space-between; gap:4px; align-items:center; }
+.condition { color:var(--signal); font-size:12px; text-align:right; }
+.big-value { display:block; margin:8px 0 14px; font-size:clamp(32px,3.65vw,51px); line-height:1.07; letter-spacing:-.045em; font-weight:750; }
+.big-value small { font-size:19px; font-weight:450; letter-spacing:0; color:var(--muted); }
+.progress-bar { display:block; position:relative; height:9px; border-radius:99px; background:linear-gradient(90deg,#42c9ef,#53e565 43%,#ffbc21 73%,#fa514c); }
+.progress-bar.humidity { background:linear-gradient(90deg,#ffbe22,#52eb75 42%,#57d6fc 76%,#1c8cf1); }
+.marker {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:17px; height:17px;
+  border:2px solid #11151a; border-radius:50%; background:white; transition:left .3s;
+}
+.climate-item[data-tone=unavailable] .progress-bar { background:#393e48; }
+.climate-item[data-tone=unavailable] .marker { visibility:hidden; }
+.scale { margin-top:11px; font-size:11px; color:var(--muted); text-align:center; }
+.bed-card { min-height:242px; padding:12px 19px 17px; }
+.bed-card > .heading { margin-bottom:12px; }
+.bed-card .heading .icon { width:48px; height:48px; }
+.bed-content { display:grid; grid-template-columns:1.04fr 1fr; gap:15px; min-height:154px; padding:10px 13px; }
+.bed-art {
+  display:grid; place-items:center; padding-right:10px; border-right:1px solid #444e5d;
+  background:radial-gradient(ellipse at 45% 74%,#1c3852,transparent 70%);
+}
+.bed-art svg { width:100%; max-width:232px; height:117px; transition:filter .3s,opacity .3s; }
+.bed-card[data-tone=idle] .bed-art,.bed-card[data-tone=unavailable] .bed-art { background:none; }
+.bed-card[data-tone=idle] .bed-art svg,.bed-card[data-tone=unavailable] .bed-art svg { filter:grayscale(1); opacity:.6; }
+.bed-info { display:flex; flex-direction:column; gap:7px; justify-content:center; }
+.bed-label { font-size:12px; color:var(--muted); }
+.bed-status { padding:6px 10px; border-radius:10px; font-size:clamp(17px,1.85vw,25px); font-weight:750; }
+.bed-status { border:1px solid color-mix(in srgb,var(--signal) 40%,var(--line)); background:color-mix(in srgb,var(--signal) 14%,#181c26); }
+.bed-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:5px; border-top:1px solid #394352; color:var(--muted); font-size:12px; }
+.tile { min-height:218px; margin-block:4px 12px; padding:14px 17px 17px; display:flex; flex-direction:column; }
+.tile-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:7px; }
+.tile-top .icon { width:52px; height:52px; border-radius:50%; }
+.tile-top .dot { margin:10px 1px 0 0; }
+.tile h3 { font-size:14px; font-weight:650; }
+.tile .tile-details { margin-top:auto; padding-top:14px; }
+.tile-value { display:block; font-size:clamp(19px,1.9vw,27px); font-weight:750; line-height:1.17; letter-spacing:-.025em; }
+.tile-desc { color:var(--muted); font-size:13px; margin-top:11px; }
+.device-controls { border-top:1px solid var(--line); margin-top:12px; padding-top:9px; }
+.control-mode,.control-feedback { color:var(--muted); font-size:12px; }
+.control-options { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.control-option {
+  min-height:32px; padding:4px 9px; border:1px solid var(--line); border-radius:8px;
+  color:var(--ink); background:rgba(255,255,255,.045); font:inherit; font-size:12px; cursor:pointer;
+}
+.control-option[aria-pressed=true] { border-color:var(--accent); background:rgba(255,255,255,.1); }
+.control-option:disabled { opacity:.5; cursor:default; }
+.control-feedback:not(:empty) { margin-top:6px; }
+.nurse[data-tone=active] .dot,.safety[data-tone=danger] #gas-badge .small-icon { animation:signal 2s ease-in-out infinite; }
+.fan[data-tone=active] .tile-top svg { animation:fan 3s linear infinite; }
+@keyframes signal { 50% { opacity:.62; } }
+@keyframes fan { to { transform:rotate(360deg); } }
+.events-card { min-height:210px; }
+.events { list-style:none; padding:0; margin:0; display:grid; gap:5px; }
+.events li { display:grid; grid-template-columns:12px 1fr auto; gap:10px; align-items:center; min-width:0; padding:5px 12px; border:1px solid #404857; border-radius:10px; background:#242a36; font-size:14px; }
+.events li::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--cyan); }
+.events li[data-tone=alert]::before { background:var(--amber); }
+.events li[data-tone=danger]::before { background:var(--red); }
+.events time,.events-empty { color:var(--muted); font-size:12px; }
+.events-empty { padding:12px 14px; border:1px solid #373d49; border-radius:12px; background:#191e28; }
+.event-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.log-control { cursor:pointer; }
+.log-control[aria-pressed=true] { color:#c2d8ef; border-color:#53667e; background:#253244; }
+.log-control:disabled { opacity:.5; cursor:default; }
+.history-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+#history-older { margin-top:10px; }
+.history-note { color:var(--muted); font-size:12px; margin:8px 0; }
+#clear-history:not(:disabled) { color:#f2b5bb; }
+.vitals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.vital { border-radius:17px; padding:13px 15px 15px; font-size:14px; }
+.vital-reading { display:flex; align-items:center; justify-content:space-between; gap:7px; margin-top:6px; }
+.vital strong { font-size:34px; letter-spacing:-.04em; }
+.vital .small-icon { color:var(--signal); }
+.unit { color:var(--muted); font-size:13px; }
+dialog { width:min(550px,calc(100% - 32px)); border:1px solid var(--line); border-radius:17px; padding:18px; background:#181d27; color:var(--ink); }
+dialog::backdrop { background:#05070cc9; }
+.dialog-head,.axis { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.close-chart { cursor:pointer; }
+.graph { position:relative; height:166px; margin-top:9px; }
+.graph canvas { display:block; width:100%; height:100%; }
+.empty-chart { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:13px; pointer-events:none; }
+.axis { color:var(--muted); font-size:11px; padding:3px 4px 0 32px; }
+@media(max-width:1160px) {
+  main { padding-inline:21px; }
+  .grid-mid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .bed-card { grid-column:1/-1; }
+  .tile { margin:0; min-height:178px; }
+  .transport { display:none; }
+  .safety-panel { padding-inline:9px; }
+}
+@media(max-width:920px) {
+  .topbar { grid-template-columns:minmax(0,1fr) auto; }
+  .room-status { grid-row:2; grid-column:1/-1; }
+  .grid-top,.grid-bottom { grid-template-columns:minmax(0,1fr); }
+  .safety,.climate-card { min-height:0; }
+}
+@media(max-width:580px) {
+  main { padding:14px 12px; }
+  .topbar { gap:12px 8px; margin-bottom:15px; }
+  .brand { gap:9px; }
+  .logo { width:44px; height:44px; border-radius:13px; }
+  .logo svg { width:25px; height:25px; }
+  .brand .subtitle { display:none; }
+  .clock { display:none; }
+  h1 { font-size:19px; }
+  .grid-top,.grid-mid,.grid-bottom { gap:12px; margin-bottom:12px; }
+  .grid-mid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .card { padding:12px; border-radius:18px; }
+  .card > .heading { gap:7px; margin-bottom:12px; }
+  .head-start { gap:8px; }
+  .head-start .icon { width:40px; height:40px; border-radius:13px; }
+  .heading .chip { font-size:11px; padding:6px 7px; min-height:30px; }
+  .heading .chip .small-icon { width:15px; height:15px; }
+  .sub { font-size:11px; }
+  .gauge { padding:3px 2px 7px; }
+  .gauge-dial { height:98px; }
+  .gauge-label { font-size:15px; }
+  .gas-legend li { font-size:11px; gap:5px; }
+  .climate { gap:8px; }
+  .climate-item { min-height:146px; padding:10px; }
+  .climate-top { font-size:12px; flex-wrap:wrap; }
+  .condition,.scale { font-size:10px; }
+  .big-value { margin-bottom:12px; }
+  .bed-content { gap:8px; padding:9px; }
+  .tile { min-height:156px; padding:12px; border-radius:18px; }
+  .tile-top .icon { width:43px; height:43px; }
+  .tile-desc { font-size:12px; }
+  .events li { font-size:12px; padding-inline:8px; }
+  .events time { font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important; }
+}
+
+/* Exhibition workspace. Existing gas gauges and control tiles remain in use. */
+.dashboard-sections { display:grid; gap:20px; }
+.monitor-group { min-width:0; }
+.group-caption { display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:space-between;
+  align-items:baseline; border-bottom:1px solid #334151; padding:0 0 8px; margin-bottom:10px; }
+.group-caption h2 { margin:0; font-size:1.28rem; letter-spacing:.01em; }
+.group-caption span { color:var(--muted); font-size:.84rem; }
+.patient-grid,.station-grid,.room-grid,.system-grid { display:grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap:12px; }
+.station-grid { grid-template-columns:minmax(170px,1fr) minmax(0,4fr); }
+.room-devices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.patient-grid .vitals { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.patient-grid .vitals-card h3 { margin:0; font-size:1.13rem; }
+.trend-actions,.alarm-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.alarm-tools { margin-top:0; }
+.alarm-tools button,.trend-actions button,.noise button { min-height:36px; }
+.alarm-preset { display:flex; align-items:center; gap:6px; font-size:.84rem; }
+.alarm-preset select { border:1px solid #465469; border-radius:6px; padding:6px; color:#edf4fc; background:#192432; }
+.sound-toggle[aria-pressed="true"] { border-color:#68c7a8; color:#9debd3; }
+#alarm-audio-state,#alarm-link-state { margin:6px 0 0; }
+.alert-list { list-style:none; padding:0; margin:9px 0 0; display:grid; gap:6px; }
+.alert-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center;
+  padding:7px 9px 7px 12px; background:#1b2634; border-inline-start:3px solid #74869c; border-radius:6px; }
+.alert-row[data-severity="emergency"] { border-inline-start-color:#ff737a; background:#37242d; }
+.alert-row[data-severity="high"] { border-inline-start-color:#f7b767; }
+.alert-row[data-severity="warning"] { border-inline-start-color:#e2ca74; }
+.alert-row p { margin:3px 0 0; color:#c7d1df; font-size:.81rem; }
+.alert-history { padding-top:9px; }
+.alert-history summary { cursor:pointer; width:fit-content; }
+.system-health { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.system-health dt { color:var(--muted); font-size:.82rem; }
+.system-health dd { margin:3px 0 0; font-size:.94rem; }
+#monitor-trend { width:100%; display:block; padding:8px 0 0; color:#e8eef8; }
+#monitor-trend text { fill:currentColor; font:13px system-ui; }
+#monitor-trend .trend-rule { stroke:#41536c; stroke-width:1; }
+#monitor-trend .trend-line { fill:none; stroke:#72d1f0; stroke-width:2; }
+#monitor-trend circle { fill:#72d1f0; }
+.noise .tile-value { margin:6px 0; display:block; }
+@media(max-width:1000px) {
+  .patient-grid,.room-grid,.system-grid { grid-template-columns:1fr; }
+}
+@media(max-width:620px) {
+  .station-grid { grid-template-columns:1fr; }
+  .room-devices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .patient-grid .vitals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .patient-grid .vitals .vital:last-child { grid-column:1/-1; }
+  .alert-row { grid-template-columns:1fr; }
+  .alert-row button { justify-self:start; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="glyph" aria-hidden="true" style="position:absolute">
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M2 8h11a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2.5 2.5 0 1 0-2.5-2.5M2 16h10a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-9 0-15 3-15 9a5 5 0 0 0 5 5c6 0 10-6 10-14ZM4 20l11-11"/></symbol>
+  <defs><path id="gas-dial-arc" d="M28.7 122.7 A78 78 0 1 1 175.3 122.7" pathLength="100"/></defs>
+  <symbol id="gas-dial-bands" viewBox="0 0 204 138">
+    <g fill="none" stroke-width="11" stroke-linecap="round">
+      <use href="#gas-dial-arc" stroke="#3bdd72" stroke-dasharray="9 91" stroke-dashoffset="-1"/>
+      <use href="#gas-dial-arc" stroke="#82df71" stroke-dasharray="9 91" stroke-dashoffset="-14"/>
+      <use href="#gas-dial-arc" stroke="#4cbef2" stroke-dasharray="21 79" stroke-dashoffset="-26.5"/>
+      <use href="#gas-dial-arc" stroke="#f1cc57" stroke-dasharray="8.6 91.4" stroke-dashoffset="-51"/>
+      <use href="#gas-dial-arc" stroke="#ed9f42" stroke-dasharray="8.7 91.3" stroke-dashoffset="-63.1"/>
+      <use href="#gas-dial-arc" stroke="#f25b68" stroke-dasharray="22.5 77.5" stroke-dashoffset="-75.5"/>
+    </g>
+  </symbol>
+  <symbol id="i-thermometer" viewBox="0 0 24 24"><path d="M9 14.7V5a3 3 0 0 1 6 0v9.7a5 5 0 1 1-6 0Z M12 8v10"/><circle cx="12" cy="18" r="1"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 19V6m0 10h18v3M3 13h18v3M8 13V9h9a4 4 0 0 1 4 4M3 13V9h2a3 3 0 0 1 3 3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-motion" viewBox="0 0 24 24"><circle cx="15.5" cy="4.5" r="2"/><path d="m7 9 4-2 4 3 3 3 3-2M12 9l-3 6 4 2 1 5M9 15l-3 4H3m0-7h3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c-5-3-3-8 .2-8 2.2 0 3.4 2.8 1.1 5.6M14 12c3-5 8-3 8 .2 0 2.2-2.8 3.4-5.6 1.1M12 14c5 3 3 8-.2 8-2.2 0-3.4-2.8-1.1-5.6M10 12c-3 5-8 3-8-.2 0-2.2 2.8-3.4 5.6-1.1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.7a5 5 0 0 0-7.1 0L12 7.4l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.2a5 5 0 0 0 0-7.1Z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2c4 5 7 8.5 7 13a7 7 0 1 1-14 0c0-4.5 3-8 7-13Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5l8-3Zm-3.5 10 2.2 2.2 4.8-4.7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 9 16H3l9-16Zm0 6v4m0 3v.2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13 2c2 4 .3 6.4 2 8.5 1-1 1.5-2 1.6-3.3 2.4 2.2 3.4 5.2 3.4 7.6a8 8 0 0 1-16 0c0-4.2 3-7 5.2-8.8-.2 3.2 1 4.4 2 5.1C13 8.4 12.8 5 13 2Z"/><path d="M13 13c2.5 2.2 3.3 3.8 3.3 5.3a4.3 4.3 0 0 1-8.6 0c0-1.5 1.2-3 2.6-4 .1 1 .5 1.7 1.1 2.1.8-1 .9-2 1.6-3.4Z"/></symbol>
+  <symbol id="i-unavailable" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+</svg>
+<main>
+  <header class="topbar">
+    <div class="brand">
+      <span class="icon logo"><svg class="glyph" aria-hidden="true"><use href="#i-pulse"/></svg></span>
+      <div><h1>Smart Hospital - Room 01</h1><p class="subtitle" id="last-received">Waiting for device readings</p></div>
+    </div>
+    <div class="chip room-status" id="room-status" data-tone="unavailable"><span class="dot" aria-hidden="true"></span><span>Room Status</span><strong id="summary" role="status">Awaiting readings</strong></div>
+    <div class="head-right">
+      <time class="chip clock" id="clock">--:--</time>
+      <div class="chip" id="connection-badge" data-tone="unavailable"><span class="dot" aria-hidden="true"></span><span id="connection" role="status">Connecting</span></div>
+      <span class="chip transport" id="transport">MQTT</span>
+    </div>
+  </header>
+
+  <div class="dashboard-sections">
+    <section class="monitor-group room-group" aria-labelledby="room-heading">
+      <div class="group-caption"><h2 id="room-heading">Room Monitoring</h2><span>Environment and controls</span></div>
+  <div class="room-grid">
+    <section class="card safety" id="safety-card" data-tone="unavailable" aria-labelledby="safety-heading">
+      <div class="heading">
+        <div class="head-start"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-wind"/></svg></span><div><h2 id="safety-heading">Gas Sensors</h2><p class="sub">Smoke, Gas &amp; Air Quality Monitoring</p></div></div>
+        <span class="chip state-chip" id="gas-badge" data-tone="unavailable"><svg class="glyph small-icon" aria-hidden="true"><use id="gas-badge-icon" href="#i-unavailable"/></svg><span id="gas-status">Waiting</span></span>
+      </div>
+      <div class="safety-panel">
+        <button class="gauge" id="smoke-card" data-chart="smoke" data-tone="unavailable" type="button" aria-label="MQ-2 smoke trend" aria-describedby="smoke-note" aria-haspopup="dialog">
+          <svg class="gauge-dial" viewBox="0 0 204 138" aria-hidden="true">
+            <use class="dial-bands" href="#gas-dial-bands"/>
+            <svg class="glyph dial-pictogram" x="86" y="43" width="32" height="32"><use href="#i-flame"/></svg>
+            <path class="dial-needle" id="needle-smoke" d="M102 96V29"/>
+            <circle class="dial-hub" cx="102" cy="96" r="7.5"/>
+          </svg>
+          <span class="gauge-label">MQ-2</span><span class="gauge-detail">Smoke &amp; Gas</span>
+          <span class="reading-note"><svg class="glyph small-icon" aria-hidden="true"><use id="ck-smoke-icon" href="#i-unavailable"/></svg><span id="smoke-note">Waiting</span></span>
+        </button>
+        <button class="gauge" id="air-card" data-chart="air" data-tone="unavailable" type="button" aria-label="MQ-135 air trend" aria-describedby="air-note" aria-haspopup="dialog">
+          <svg class="gauge-dial" viewBox="0 0 204 138" aria-hidden="true">
+            <use class="dial-bands" href="#gas-dial-bands"/>
+            <svg class="glyph dial-pictogram leaf" x="86" y="43" width="32" height="32"><use href="#i-leaf"/></svg>
+            <path class="dial-needle" id="needle-air" d="M102 96V29"/>
+            <circle class="dial-hub" cx="102" cy="96" r="7.5"/>
+          </svg>
+          <span class="gauge-label">MQ-135</span><span class="gauge-detail">Air Quality</span>
+          <span class="reading-note"><svg class="glyph small-icon" aria-hidden="true"><use id="ck-air-icon" href="#i-unavailable"/></svg><span id="air-note">Waiting</span></span>
+        </button>
+      </div>
+      <ul class="gas-legend" aria-label="Gas sensor levels">
+        <li data-tone="active"><span aria-hidden="true"></span>Normal</li><li data-tone="vent"><span aria-hidden="true"></span>Fan</li>
+        <li data-tone="alert"><span aria-hidden="true"></span>Warning</li><li data-tone="danger"><span aria-hidden="true"></span>Alert</li>
+      </ul>
+    </section>
+
+    <section class="card climate-card" id="climate-card" data-tone="unavailable" aria-labelledby="climate-heading">
+      <div class="heading">
+        <div class="head-start"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-thermometer"/></svg></span><div><h2 id="climate-heading">Room Climate</h2><p class="sub">DHT22 Temperature &amp; Humidity</p></div></div>
+        <span class="chip state-chip" id="climate-status" data-tone="unavailable">Waiting</span>
+      </div>
+      <div class="climate">
+        <button class="climate-item" id="temp-card" data-chart="temp" data-tone="unavailable" type="button" aria-label="Temperature trend" aria-haspopup="dialog">
+          <span class="climate-top"><span>Temperature</span><span class="condition" id="temp-condition">Waiting</span></span>
+          <span class="big-value"><span id="temp">--</span><small>°C</small></span>
+          <span class="progress-bar" aria-hidden="true"><span class="marker" id="temp-mark"></span></span>
+          <span class="scale"><span>16°C</span><span>Ideal 20–25°C</span><span>34°C</span></span>
+        </button>
+        <button class="climate-item" id="humidity-card" data-chart="humidity" data-tone="unavailable" type="button" aria-label="Humidity trend" aria-haspopup="dialog">
+          <span class="climate-top"><span>Humidity</span><span class="condition" id="humidity-condition">Waiting</span></span>
+          <span class="big-value"><span id="humidity">--</span><small>%</small></span>
+          <span class="progress-bar humidity" aria-hidden="true"><span class="marker" id="humidity-mark"></span></span>
+          <span class="scale"><span>20%</span><span>Ideal 35–60%</span><span>85%</span></span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+      <div class="room-devices">
+<section class="tile motion" id="motion-card" data-tone="unavailable" aria-labelledby="motion-heading">
+      <div class="tile-top"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-motion"/></svg></span><span class="dot" aria-hidden="true"></span></div>
+      <h3 id="motion-heading">PIR Motion</h3><div class="tile-details"><strong class="tile-value" id="motion">--</strong><p class="tile-desc" id="motion-desc">Waiting for device</p></div>
+      <div class="device-controls" data-local-control hidden>
+        <p class="control-mode" id="corridor-mode">Corridor light · Waiting</p>
+        <div class="control-options" role="group" aria-label="Corridor light">
+          <button class="control-option" type="button" data-device="corridor" data-action="on" aria-pressed="false" disabled>On · 1 min</button>
+          <button class="control-option" type="button" data-device="corridor" data-action="auto" aria-pressed="false" disabled>Auto</button>
+        </div>
+        <p class="control-feedback" id="corridor-feedback" role="status"></p>
+      </div>
+    </section>
+    <section class="tile light" id="room_light-card" data-tone="unavailable" aria-labelledby="light-heading">
+      <div class="tile-top"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="dot" aria-hidden="true"></span></div>
+      <h3 id="light-heading">Room Light</h3><div class="tile-details"><strong class="tile-value" id="room_light">--</strong><p class="tile-desc" id="room_light-desc">Waiting for device</p></div>
+      <div class="device-controls" data-local-control hidden>
+        <div class="control-options" role="group" aria-label="Room light">
+          <button class="control-option" type="button" data-device="room_light" data-action="on" aria-pressed="false" disabled>On</button>
+          <button class="control-option" type="button" data-device="room_light" data-action="off" aria-pressed="false" disabled>Off</button>
+        </div>
+        <p class="control-feedback" id="room_light-feedback" role="status"></p>
+      </div>
+    </section>
+    <section class="tile fan" id="fan-card" data-tone="unavailable" aria-labelledby="fan-heading">
+      <div class="tile-top"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-fan"/></svg></span><span class="dot" aria-hidden="true"></span></div>
+      <h3 id="fan-heading">Ventilation Fan</h3><div class="tile-details"><strong class="tile-value" id="fan">--</strong><p class="tile-desc" id="fan-desc">Waiting for device</p></div>
+      <div class="device-controls" data-local-control hidden>
+        <p class="control-mode" id="fan-mode">Waiting for mode</p>
+        <div class="control-options" role="group" aria-label="Ventilation fan">
+          <button class="control-option" type="button" data-device="fan" data-action="on" aria-pressed="false" disabled>Manual on</button>
+          <button class="control-option" type="button" data-device="fan" data-action="auto" aria-pressed="false" disabled>Auto</button>
+        </div>
+        <p class="control-feedback" id="fan-feedback" role="status"></p>
+      </div>
+    </section>        <section class="tile noise" id="noise-card" data-tone="unavailable" aria-labelledby="noise-heading">
+          <h3 id="noise-heading">Relative Noise Level</h3>
+          <strong class="tile-value" id="noise-level">--</strong>
+          <p class="tile-desc" id="noise-state">Waiting for baseline</p>
+          <button class="control-option" type="button" data-monitor-chart="noise_relative">Noise history</button>
+        </section>
+      </div>
+    </section>
+
+    <section class="monitor-group patient-group" aria-labelledby="patient-heading">
+      <div class="group-caption"><h2 id="patient-heading">Patient Monitoring</h2><span>Bedside readings</span></div>
+      <div class="patient-grid">
+<section class="card vitals-card" id="vitals-card" data-tone="unavailable" aria-labelledby="vitals-heading">
+      <div class="heading"><div class="head-start"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-heart"/></svg></span><div><h3 id="vitals-heading">Patient Vitals</h3><p class="sub">MAX30102 Pulse &amp; Oximetry</p></div></div><span class="chip state-chip" id="vitals-status" data-tone="unavailable">Unavailable</span></div>
+      <div class="vitals">
+        <div class="vital" id="heart-card" data-tone="unavailable"><span>Heart Rate</span><div class="vital-reading"><span><strong id="heart">--</strong> <span class="unit">bpm</span></span><svg class="glyph small-icon" aria-hidden="true"><use href="#i-pulse"/></svg></div><p class="sub" id="heart-state">Unavailable</p></div>
+        <div class="vital" id="spo2-card" data-tone="unavailable"><span>SpO₂</span><div class="vital-reading"><span><strong id="spo2">--</strong> <span class="unit">%</span></span><svg class="glyph small-icon" aria-hidden="true"><use href="#i-drop"/></svg></div><p class="sub" id="spo2-state">Unavailable</p></div>
+        <div class="vital" id="surface-card" data-tone="unavailable">
+          <span>Surface Temperature</span><div class="vital-reading"><span><strong id="surface-temp">--</strong> <span class="unit">°C</span></span></div>
+          <p class="sub" id="surface-state">Waiting for probe</p>
+        </div>
+      </div>
+      <div class="trend-actions" role="group" aria-label="Patient charts">
+        <button class="control-option" type="button" data-monitor-chart="heart">Heart rate history</button>
+        <button class="control-option" type="button" data-monitor-chart="spo2">SpO₂ history</button>
+        <button class="control-option" type="button" data-monitor-chart="surface_temp">Surface history</button>
+      </div>
+    </section>    <section class="card bed-card" id="bed_weight-card" data-tone="unavailable" aria-labelledby="bed-heading">
+      <div class="heading"><div class="head-start"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-bed"/></svg></span><div><h2 id="bed-heading">Bed Monitoring</h2><p class="sub">Patient Bed Status &amp; Occupancy</p></div></div></div>
+      <div class="bed-content">
+        <div class="bed-art" aria-hidden="true">
+          <svg viewBox="0 0 250 137">
+            <defs><linearGradient id="bedcolor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b7efff"/><stop offset="1" stop-color="#3a83d8"/></linearGradient></defs>
+            <ellipse cx="125" cy="124" rx="110" ry="9" fill="#168ff5" opacity=".17"/>
+            <path d="M24 37Q26 25 38 25H51Q62 27 62 38V110H24ZM192 48Q195 41 206 41H219Q228 42 228 52V111H192Z" fill="url(#bedcolor)" stroke="#b5eaff" stroke-width="3"/>
+            <path d="M48 76Q102 61 200 77L208 99H47Z" fill="url(#bedcolor)" stroke="#93d8fa" stroke-width="3"/>
+            <path d="M47 78Q58 63 94 71L109 82H47Z" fill="#f5fcff"/>
+            <rect x="42" y="97" width="183" height="14" rx="4" fill="#348bd4" stroke="#b3e8ff" stroke-width="2"/>
+            <path d="M47 109V131M217 109V131" stroke="#9be5ff" stroke-width="7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="bed-info"><span class="bed-label">Patient Bed</span><strong class="bed-status" id="bed_weight">--</strong><div class="bed-row"><span>Occupancy</span><span id="bed-occupancy">Waiting</span></div><div class="bed-row"><span>Last Change</span><span id="bed-time">--</span></div></div>
+      </div>
+    </section>
+
+      </div>
+    </section>
+
+    <section class="monitor-group nurse-group" aria-labelledby="station-heading">
+      <div class="group-caption"><h2 id="station-heading">Nurse Station</h2><span id="alert-count">Awaiting alert status</span></div>
+      <div class="station-grid">
+    <section class="tile nurse" id="nurse_call-card" data-tone="unavailable" aria-labelledby="nurse-heading">
+      <div class="tile-top"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="dot" aria-hidden="true"></span></div>
+      <h3 id="nurse-heading">Nurse Call</h3><div class="tile-details"><strong class="tile-value" id="nurse_call">--</strong><p class="tile-desc" id="nurse_call-desc">Waiting for device</p></div>
+      <div class="device-controls" data-local-control hidden>
+        <div class="control-options">
+          <button class="control-option" type="button" data-device="nurse_call" data-action="clear" disabled>Clear call</button>
+        </div>
+        <p class="control-feedback" id="nurse_call-feedback" role="status"></p>
+      </div>
+    </section>
+        <div class="card alarm-panel">
+          <div class="alarm-tools">
+            <button class="control-option sound-toggle" id="enable-alarm" type="button" aria-pressed="false">Enable Alarm Sound</button>
+            <button class="control-option" id="test-alarm" type="button" disabled>Test alarm</button>
+            <label class="alarm-preset">Sound
+              <select id="alarm-sound"><option value="standard">Standard</option><option value="soft">Soft</option></select>
+            </label>
+          </div>
+          <p id="alarm-audio-state" class="sub" role="status">Sound disabled · enable it in this tab</p>
+          <p id="alarm-link-state" class="sub" role="status">Waiting for alert service</p>
+          <ol id="active-alerts" class="alert-list" aria-label="Active alerts"></ol>
+          <details class="alert-history">
+            <summary>Resolved alerts</summary>
+            <ol id="resolved-alerts" class="alert-list" aria-label="Resolved alerts"></ol>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="monitor-group system-group" aria-labelledby="system-heading">
+      <div class="group-caption"><h2 id="system-heading">System Monitoring</h2><span>Connection and telemetry quality</span></div>
+      <div class="system-grid">
+        <dl class="card system-health">
+          <div><dt>ESP32</dt><dd id="health-esp">Waiting</dd></div>
+          <div><dt>MQTT broker</dt><dd id="health-mqtt">Waiting</dd></div>
+          <div><dt>Last received</dt><dd id="health-last">—</dd></div>
+          <div><dt>SQLite monitoring</dt><dd id="health-db">Waiting</dd></div>
+          <div><dt>MAX30102</dt><dd id="health-optical">Waiting</dd></div>
+          <div><dt>DS18B20</dt><dd id="health-surface">Waiting</dd></div>
+          <div><dt>Sound input</dt><dd id="health-noise">Waiting</dd></div>
+          <div><dt>Bed / climate</dt><dd id="health-room">Waiting</dd></div>
+        </dl>
+    <section class="card events-card" id="events-card" data-tone="idle" aria-labelledby="events-heading">
+      <div class="heading"><div class="head-start"><span class="icon"><svg class="glyph" aria-hidden="true"><use href="#i-clock"/></svg></span><div><h2 id="events-heading">Live Telemetry Log</h2><p class="sub">Room events, state changes &amp; alerts</p></div></div>
+        <div class="event-actions" role="group" aria-label="Event view"><button class="chip log-control" id="live-tab" type="button" aria-controls="live-panel" aria-pressed="true">Live</button><button class="chip log-control" id="history-tab" type="button" aria-controls="history-panel" aria-pressed="false">History</button></div>
+      </div>
+      <div id="live-panel"><p class="events-empty" id="events-empty">State changes appear here as they happen.</p><ul class="events" id="events" aria-live="polite" hidden></ul></div>
+      <div id="history-panel" hidden>
+        <div class="history-controls"><button class="chip log-control" id="clear-history" type="button" disabled>Clear History</button></div>
+        <p class="history-note" id="history-note" role="status"></p><ul class="events" id="history-events"></ul>
+        <button class="chip log-control" id="history-older" type="button" hidden>Load older events</button>
+      </div>
+    </section>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="chart-dialog" aria-labelledby="chart-title">
+  <div class="dialog-head"><h2 id="chart-title">Temperature trend</h2><form method="dialog"><button class="chip close-chart" type="submit">Close</button></form></div>
+  <p class="sub" id="chart-reading"></p>
+  <div class="graph"><canvas id="chart" role="img" aria-label="Temperature trend"></canvas><span id="chart-empty" class="empty-chart">Waiting for readings</span></div>
+  <div class="axis" aria-hidden="true"><span>−2 min</span><span>−1 min</span><span>Now</span></div>
+</dialog>
+
+<dialog id="monitor-chart-dialog" aria-labelledby="monitor-chart-title">
+  <div class="dialog-head"><h2 id="monitor-chart-title">24-hour trend</h2><form method="dialog"><button class="chip close-chart" type="submit">Close</button></form></div>
+  <p id="monitor-chart-status" class="sub" role="status"></p>
+  <svg id="monitor-trend" viewBox="0 0 640 225" role="img" aria-label="Sampled sensor history"></svg>
+</dialog>
+
+<script>
+'use strict';
+const TRANSPORT = '__HOSPITAL_TRANSPORT__';
+const LOCAL_CONTROL = TRANSPORT === 'Local MQTT';
+const $ = id => document.getElementById(id);
+const metrics = {temp:'Temperature', humidity:'Humidity', smoke:'MQ-2 smoke', air:'MQ-135 air'};
+const gasLabels = ['Normal', 'Ventilation', 'Gas warning', 'High gas alert'];
+const series = Object.create(null);
+const values = Object.create(null);
+const formatTime = new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const formatHistoryTime = new Intl.DateTimeFormat(undefined,{dateStyle:'short',timeStyle:'medium'});
+const TTL = 6000;
+let selected = 'temp', latest = null, socketOpen = false, brokerConnected = null;
+let availability = null, renderPending = false;
+let historyCursor = null, historyRequest = 0, clearedThrough = 0;
+const controlButtons = [...document.querySelectorAll('[data-device]')];
+const pendingControls = new Map();
+
+function set(id, text) {
+  const el=$(id);
+  if (el.textContent!==text) el.textContent=text;
+}
+
+function isOnline() {
+  return socketOpen && brokerConnected !== false && availability !== 0 && latest !== null && performance.now()-latest.received < TTL;
+}
+
+function current(key) {
+  const reading = values[key];
+  return isOnline() && reading && performance.now()-reading.received < TTL ? reading.value : null;
+}
+
+function addEvent(list, event, atStart, includeDate) {
+  if (!Number.isSafeInteger(event.id) || event.id<=clearedThrough || list.querySelector(`[data-event-id="${event.id}"]`)) return;
+  const row = document.createElement('li'), text = document.createElement('span'), time = document.createElement('time');
+  row.dataset.eventId = event.id;
+  row.dataset.tone = event.tone;
+  text.textContent = event.label;
+  time.dateTime = new Date(event.timestamp).toISOString();
+  time.textContent = (includeDate?formatHistoryTime:formatTime).format(event.timestamp);
+  row.append(text,time);
+  if (atStart) list.prepend(row);
+  else list.append(row);
+}
+
+function updateLiveVisibility() {
+  const hasEvents = $('events').childElementCount>0;
+  $('events').hidden = !hasEvents;
+  $('events-empty').hidden = hasEvents;
+}
+
+function showRoomEvent(event) {
+  const list = $('events');
+  addEvent(list,event,true,false);
+  while (list.children.length>7) list.lastElementChild.remove();
+  updateLiveVisibility();
+  if (!$('history-panel').hidden) {
+    addEvent($('history-events'),event,true,true);
+    if ($('history-events').childElementCount) {
+      set('history-note','');
+      $('clear-history').disabled=false;
+    }
+  }
+}
+
+async function loadHistory(older=false) {
+  if (older && !historyCursor) return;
+  const request = ++historyRequest;
+  const list = $('history-events');
+  const suffix = older?`?before=${historyCursor}`:'';
+  $('history-older').disabled=true;
+  if (!older) {
+    list.replaceChildren();
+    historyCursor=null;
+    $('history-older').hidden=true;
+    $('clear-history').disabled=true;
+    set('history-note','Loading history…');
+  }
+  try {
+    const response = await fetch(`/hospital/history${suffix}`,{cache:'no-store'});
+    if (!response.ok) throw new Error('History request failed');
+    const page = await response.json();
+    if (request!==historyRequest) return;
+    for (const event of page.records) addEvent(list,event,false,true);
+    historyCursor=page.next;
+    $('history-older').hidden=!historyCursor;
+    $('clear-history').disabled=!list.childElementCount;
+    set('history-note',list.childElementCount?'':'No saved events yet.');
+  } catch {
+    if (request===historyRequest) set('history-note','History unavailable. Select History to retry.');
+  } finally {
+    if (request===historyRequest) $('history-older').disabled=false;
+  }
+}
+
+function applyHistoryClear(through) {
+  if (through<=clearedThrough) return;
+  clearedThrough=through;
+  ++historyRequest;
+  historyCursor=null;
+  for (const row of document.querySelectorAll('#events li, #history-events li')) {
+    if (Number(row.dataset.eventId)<=through) row.remove();
+  }
+  updateLiveVisibility();
+  if (!$('history-panel').hidden) loadHistory();
+}
+
+async function clearRoomHistory() {
+  if (!window.confirm('Clear all saved room events? New events will continue to be saved.')) return;
+  $('clear-history').disabled=true;
+  try {
+    const response = await fetch('/hospital/history',{method:'DELETE',headers:{'X-Hospital-History':'clear'}});
+    if (!response.ok) throw new Error('Could not clear history');
+    applyHistoryClear((await response.json()).clearedThrough);
+  } catch {
+    set('history-note','Could not clear the saved history. Try again.');
+    $('clear-history').disabled=false;
+  }
+}
+
+function showHistory(show) {
+  $('live-panel').hidden=show;
+  $('history-panel').hidden=!show;
+  $('live-tab').setAttribute('aria-pressed',String(!show));
+  $('history-tab').setAttribute('aria-pressed',String(show));
+  if (show) loadHistory();
+}
+
+function accept(key, value, timestamp, sent, fromSnapshot) {
+  if (!Number.isFinite(value) || !Number.isFinite(timestamp) || !Number.isFinite(sent)) return;
+  if ((key==='heart_status' || key==='spo2_status') && value!==3) delete values[key.slice(0,-7)];
+  if (key==='optical_link' && value!==4) {
+    delete values.heart;
+    delete values.spo2;
+  }
+  if (key==='nurse_call_id' && value>0 && values[key]?.value!==value && !pendingControls.has('nurse_call')) {
+    set('nurse_call-feedback','');
+  }
+  const now = performance.now(), received = now-Math.max(0,sent-timestamp);
+  if (!fromSnapshot && key==='bed_weight' && values[key] && values[key].value!==value) bedChanged=timestamp;
+  values[key] = {value, received, timestamp};
+  if (!latest || timestamp>=latest.timestamp) latest = {received,timestamp};
+  if (!fromSnapshot && key in metrics) {
+    const history = series[key] ||= [];
+    history.push([received,value]);
+    while (history.length && (history[0][0]<now-120000 || history.length>300)) history.shift();
+  }
+}
+
+function receive(data) {
+  let m;
+  try { m=JSON.parse(data); } catch { return; }
+  if (m.type==='snapshot') {
+    brokerConnected=m.brokerConnected;
+    availability=m.availability;
+    bedChanged=m.bedChanged || null;
+    for (const [key,entry] of Object.entries(m.data)) {
+      accept(key,entry.v,entry.t,m.now,true);
+      if (metrics[key] && Array.isArray(entry.h)) series[key]=entry.h.map(([t,v])=>[performance.now()-Math.max(0,m.now-t),v]);
+    }
+  } else if (m.type==='link') {
+    brokerConnected=m.brokerConnected;
+    availability=m.availability;
+    if (brokerConnected===false || availability===0) {
+      latest=null;
+      for (const key of Object.keys(values)) delete values[key];
+    }
+  } else if (m.type==='update') {
+    accept(m.k,m.v,m.t,m.now,false);
+  } else if (m.type==='monitoring') {
+    receiveMonitoring(m);
+  } else if (m.type==='room-event') {
+    showRoomEvent(m.event);
+  } else if (m.type==='history-cleared') {
+    applyHistoryClear(m.clearedThrough);
+  } else if (m.type==='control-result') {
+    for (const [device,request] of pendingControls) {
+      if (m.id===request.id) finishControl(device,m.id,m.applied===false?
+        'The nurse call was cleared or changed.':'Confirmed by ESP32.');
+    }
+  }
+  scheduleRender();
+}
+
+function connect() {
+  const ws = new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/hospital`);
+  ws.onopen = () => {
+    socketOpen=true;
+    ws.send(JSON.stringify({type:'snapshot_request'}));
+    if (!$('history-panel').hidden) loadHistory();
+    loadMonitoring();
+    scheduleRender();
+  };
+  ws.onmessage = ({data}) => receive(data);
+  ws.onerror = () => ws.close();
+  ws.onclose = () => {
+    socketOpen=false; brokerConnected=null; availability=null; latest=null;
+    for (const key of Object.keys(values)) delete values[key];
+    suspendMonitoring();
+    for (const [device,request] of pendingControls) {
+      finishControl(device,request.id,'Connection lost. Check the device state.');
+    }
+    scheduleRender();
+    setTimeout(connect,1200);
+  };
+}
+
+function drawChart() {
+  const canvas = $('chart'), {width,height}=canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = devicePixelRatio || 1;
+  const targetWidth = Math.round(width*scale), targetHeight = Math.round(height*scale);
+  if (canvas.width!==targetWidth || canvas.height!==targetHeight) { canvas.width=targetWidth; canvas.height=targetHeight; }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,width,height);
+  const end=performance.now(), start=end-120000, left=32, right=width-5, top=9, bottom=height-11;
+  const points=(series[selected] || []).filter(([time])=>time>=start);
+  const readings=points.map(([,value])=>value);
+  const min=Math.min(...readings), max=Math.max(...readings);
+  const range=Math.max(max-min,selected==='temp'||selected==='humidity'?2:15);
+  const low=(min+max-range)/2, high=low+range;
+  $('chart-empty').hidden=points.length>0;
+  ctx.strokeStyle='#323b49';ctx.fillStyle='#b2bbc9';ctx.font='10px Segoe UI,sans-serif';
+  for (let i=0;i<4;i++) {
+    const y=top+(bottom-top)*i/3;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+    if (points.length) ctx.fillText((high-i*range/3).toFixed(selected==='temp'?1:0),1,y+3);
+  }
+  if (!points.length) return;
+  ctx.strokeStyle='#48c1fc';ctx.lineWidth=2;ctx.fillStyle='#48c1fc';
+  let priorTime=0,x,y;
+  ctx.beginPath();
+  points.forEach(([time,value],i)=>{
+    x=left+(time-start)/120000*(right-left); y=bottom-(value-low)/range*(bottom-top);
+    if (!i || time-priorTime>TTL) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    priorTime=time;
+  });
+  ctx.stroke();ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fill();
+}
+
+const gasStates = [
+  {label:'Normal', tone:'active', icon:'check'},
+  {label:'Ventilation', tone:'vent', icon:'fan'},
+  {label:'Warning', tone:'alert', icon:'warning'},
+  {label:'High alert', tone:'danger', icon:'flame'},
+];
+const gasLimits = {smoke:[500,850,1650],air:[200,350,700]};
+const unknown = {label:'Waiting', tone:'unavailable', icon:'unavailable'};
+const roomDevices = {
+  nurse_call:{labels:['Standby','Active'], descriptions:['No active request','Assistance requested']},
+  motion:{labels:['Clear','Detected'], descriptions:['No room activity','Movement detected']},
+  room_light:{labels:['Off','On'], descriptions:[LOCAL_CONTROL?'Wall switch or dashboard':'Wall switch','Lighting is on']},
+  fan:{labels:['Off','On'], descriptions:['Standby','Ventilation running']},
+};
+const clockTime = new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+const clamp = (value, low, high) => Math.min(high,Math.max(low,value));
+let bedChanged = null;
+
+function tone(id, value) {
+  const element = $(id);
+  if (element.dataset.tone!==value) element.dataset.tone=value;
+}
+
+function icon(id, name) {
+  const use = $(id), href = `#i-${name}`;
+  if (use.getAttribute('href')!==href) use.setAttribute('href',href);
+}
+
+function renderGas(gas) {
+  for (const [key,limits] of Object.entries(gasLimits)) {
+    const value = current(key);
+    const level = limits.filter(limit=>value>limit).length;
+    const measured = value===null ? unknown : gasStates[level];
+    const highLabel=key==='smoke'?'High smoke / gas reading':'Air quality · High alert';
+    set(`${key}-note`,level===3?highLabel:key==='air' && level===2?'Air quality warning':measured.label);
+    tone(`${key}-card`,measured.tone);
+    icon(`ck-${key}-icon`,key==='smoke' && measured.tone==='alert'?'flame':measured.icon);
+    const bounds=[0,...limits,4095];
+    const fraction=clamp((value-bounds[level])/(bounds[level+1]-bounds[level]),0,1);
+    $(`needle-${key}`).style.setProperty('--needle-angle',`${-110+(level+fraction)*55}deg`);
+  }
+  const confirmed = gas===null ? unknown : gasStates[gas];
+  tone('safety-card',confirmed.tone);
+  tone('gas-badge',confirmed.tone);
+  set('gas-status',gas===null?'Waiting':gasLabels[gas]);
+  icon('gas-badge-icon',gas===0?'shield':confirmed.icon);
+}
+
+function renderClimate() {
+  const sensors = {
+    temp:{ideal:[20,25], scale:[16,34], decimals:1},
+    humidity:{ideal:[35,60], scale:[20,85], decimals:0},
+  };
+  const states = [];
+  for (const [key,config] of Object.entries(sensors)) {
+    const value = current(key);
+    const [min,max] = config.ideal;
+    const status = value===null?'Waiting':value<min?(key==='temp'?'Cool':'Dry'):value>max?(key==='temp'?'Warm':'Humid'):'Ideal';
+    const state = value===null?'unavailable':status==='Ideal'?'active':'alert';
+    states.push(state);
+    set(key,value===null?'--':value.toFixed(config.decimals));
+    set(`${key}-condition`,status);
+    tone(`${key}-card`,state);
+    const [start,end] = config.scale;
+    if (value!==null) $(`${key}-mark`).style.left=`${clamp((value-start)/(end-start),0,1)*100}%`;
+  }
+  const state = states.includes('alert')?'alert':states.includes('unavailable')?'unavailable':'active';
+  tone('climate-card',state);
+  tone('climate-status',state);
+  set('climate-status',state==='alert'?'Check Climate':state==='active'?'Comfortable':'Waiting');
+}
+
+function renderDevices(bedExit) {
+  for (const [key,device] of Object.entries(roomDevices)) {
+    const value = current(key);
+    set(key,value===null?'--':device.labels[value]);
+    set(`${key}-desc`,value===null?'Waiting for device':device.descriptions[value]);
+    tone(`${key}-card`,value===null?'unavailable':value===1?'active':'idle');
+  }
+  const occupancy = current('bed_weight');
+  set('bed_weight',bedExit===1?'Exit alert':occupancy===null?'--':occupancy===1?'Occupied':'Empty');
+  set('bed-occupancy',occupancy===null?'Waiting':occupancy===1?'In bed':'Empty');
+  set('bed-time',bedChanged===null || occupancy===null?'--':formatTime.format(bedChanged));
+  tone('bed_weight-card',bedExit===1?'alert':occupancy===null?'unavailable':occupancy===1?'active':'idle');
+}
+
+function controlState(device) {
+  if (device==='nurse_call') {
+    return current('nurse_call')===1 && current('nurse_call_id')>0 ? 'active' : null;
+  }
+  if (device==='room_light') {
+    const light = current('room_light');
+    return light===null ? null : light===1 ? 'on' : 'off';
+  }
+  const override = current(`${device}_override`);
+  return override===null ? null : override===1 ? 'on' : 'auto';
+}
+
+function canControl(device) {
+  return LOCAL_CONTROL && brokerConnected===true && availability===1 &&
+    current('corridor_override')!==null && controlState(device)!==null;
+}
+
+function renderControls() {
+  if (!LOCAL_CONTROL) return;
+  const corridor = current('corridor_light');
+  const corridorMode = controlState('corridor');
+  const fanMode = controlState('fan');
+  set('corridor-mode',corridor===null?'Corridor light · Waiting':
+    `Corridor light · ${corridor?'On':'Off'} · ${corridorMode==='on'?'Timed':'Auto'}`);
+  set('fan-mode',fanMode===null?'Waiting for mode':fanMode==='on'?'Manual on':
+    current('gas_level')>0?'Auto · Gas ventilation':'Auto');
+  for (const button of controlButtons) {
+    const {device,action} = button.dataset;
+    button.disabled = !canControl(device) || pendingControls.has(device);
+    if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed',String(controlState(device)===action));
+  }
+}
+
+function finishControl(device,id,message) {
+  const request = pendingControls.get(device);
+  if (request?.id!==id) return;
+  clearTimeout(request.timer);
+  pendingControls.delete(device);
+  set(`${device}-feedback`,message);
+  scheduleRender();
+}
+
+async function sendControl(device,action) {
+  if (!canControl(device) || pendingControls.has(device)) return;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(12)),byte=>byte.toString(16).padStart(2,'0')).join('');
+  const command = {id,device,action};
+  if (device==='nurse_call') command.callId=current('nurse_call_id');
+  const unconfirmed = 'No confirmation. Check the device state.';
+  const timer = setTimeout(()=>finishControl(device,id,unconfirmed),5000);
+  pendingControls.set(device,{id,timer});
+  set(`${device}-feedback`,'Waiting for ESP32…');
+  renderControls();
+  try {
+    const result = await fetch('/hospital/control',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Hospital-Control':'set'},
+      body:JSON.stringify(command),
+      signal:AbortSignal.timeout(5000)
+    });
+    if (!result.ok) {
+      const details = await result.json();
+      finishControl(device,id,details.error || 'Command was rejected.');
+    }
+  } catch {
+    finishControl(device,id,unconfirmed);
+  }
+}
+
+function renderVitals() {
+  const statusLabels = ['Sensor unavailable','Place finger','Measuring…','Waiting for reading'];
+  const link = current('optical_link');
+  const linkMessage = ['Starting sensor','Check sensor connection','Unexpected sensor ID','Waiting for samples'][link];
+  const available = ['heart','spo2'].map(key=>{
+    const statusKey = `${key}_status`;
+    const status = current(statusKey);
+    const waiting = values[statusKey] && status!==3;
+    const value=waiting || linkMessage?null:current(key);
+    set(key,value===null?'--':String(value));
+    tone(`${key}-card`,value===null?'unavailable':'active');
+    set(`${key}-state`,value!==null?'Live estimate':linkMessage?'Unavailable':statusLabels[status] || 'Unavailable');
+    return value!==null;
+  }).some(Boolean);
+  tone('vitals-card',available?'active':'unavailable');
+  tone('vitals-status',available?'active':'unavailable');
+  set('vitals-status',linkMessage || (available?'Sensor online':statusLabels[current('heart_status')] || 'Unavailable'));
+}
+
+function render() {
+  const online = isOnline(), stopped = !socketOpen || brokerConnected===false || availability===0;
+  set('connection',online?'Live':stopped?'Offline':latest?'Stale':'Waiting for device');
+  tone('connection-badge',online?'active':'unavailable');
+  set('last-received',latest?`Last reading received at ${formatTime.format(latest.timestamp)}`:'Waiting for device readings');
+  set('clock',clockTime.format(Date.now()));
+  const gas=current('gas_level'), nurse=current('nurse_call'), bedExit=current('bed_exit');
+  let summary='Awaiting readings', state='unavailable';
+  if (!online && (latest || stopped)) summary='Device data unavailable';
+  if (online) {
+    if (gas===3) { summary='High gas alert'; state='danger'; }
+    else if (gas===2) { summary='Gas warning'; state='alert'; }
+    else if (nurse===1) { summary='Nurse call active'; state='alert'; }
+    else if (bedExit===1) { summary='Bed exit alert'; state='alert'; }
+    else if (gas===1) { summary='Ventilation active'; state='vent'; }
+    else if (gas===0 && nurse===0 && current('bed_weight')!==null) { summary='Monitoring'; state='active'; }
+    else summary='Waiting for room states';
+  }
+  set('summary',summary);
+  tone('room-status',state);
+  renderGas(gas);
+  renderClimate();
+  renderDevices(bedExit);
+  renderControls();
+  renderVitals();
+  renderMonitorHealth();
+  tone('events-card',$('events').childElementCount?'active':'idle');
+  if ($('chart-dialog').open) {
+    const value=current(selected);
+    const unit=selected==='temp'?'°C':selected==='humidity'?'%':'raw ADC';
+    set('chart-reading',value===null?'Waiting for reading':`Current reading: ${value} ${unit}`);
+    drawChart();
+  }
+}
+
+function scheduleRender() {
+  if (renderPending) return;
+  renderPending=true;
+  requestAnimationFrame(()=>{renderPending=false;render();});
+}
+
+document.querySelectorAll('[data-chart]').forEach(button=>button.addEventListener('click',()=>{
+  selected=button.dataset.chart;
+  const title=`${metrics[selected]} trend`;
+  set('chart-title',title);
+  $('chart').setAttribute('aria-label',title);
+  $('chart-dialog').showModal();
+  scheduleRender();
+}));
+new ResizeObserver(scheduleRender).observe($('chart'));
+$('live-tab').addEventListener('click',()=>showHistory(false));
+$('history-tab').addEventListener('click',()=>showHistory(true));
+$('history-older').addEventListener('click',()=>loadHistory(true));
+$('clear-history').addEventListener('click',clearRoomHistory);
+if (LOCAL_CONTROL) {
+  document.querySelectorAll('[data-local-control]').forEach(panel=>{panel.hidden=false;});
+  for (const button of controlButtons) {
+    button.addEventListener('click',()=>sendControl(button.dataset.device,button.dataset.action));
+  }
+}
+__HOSPITAL_MONITORING_SCRIPT__
+set('transport',TRANSPORT);
+connect();scheduleRender();setInterval(scheduleRender,500);
+</script>
+</body>
+</html>

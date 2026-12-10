@@ -1,0 +1,36 @@
+# Credentials and per-machine configuration
+LocalSettings.h
+secrets.json
+flows_cred.json
+settings.js
+.config.runtime.json
+users.pw
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data and backups
+*.sqlite*
+*.db
+*.log
+*.pid
+broker.json
+firmware-target.txt
+flow-backups/
+test-runs/
+backups/
+
+# Build and dependency output
+node_modules/
+.test-tools/
+build/
+dist/
+*.bin
+*.elf
+*.hex
+*.zip
+.pio/
+.DS_Store
+Thumbs.db
