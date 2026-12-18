@@ -1,6 +1,6 @@
 # Smart Hospital Room
 
-An ESP32-based university prototype for room monitoring, bedside status and nurse-call alerts. The room keeps sensing and controlling its local outputs when Wi-Fi is unavailable. Node-RED presents the room over a local MQTT connection.
+An ESP32-based university prototype for room monitoring, bedside status and nurse-call alerts. Node-RED presents the room over a local MQTT connection.
 
 ![Smart Hospital Room dashboard](dashboard/preview.png)
 
