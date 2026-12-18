@@ -227,7 +227,10 @@ dialog::backdrop { background:#05070cc9; }
   .topbar { grid-template-columns:minmax(0,1fr) auto; }
   .room-status { grid-row:2; grid-column:1/-1; }
   .grid-top,.grid-bottom { grid-template-columns:minmax(0,1fr); }
-  .safety,.climate-card { min-height:0; }
+  .safety,.climate-card { min-height:0; display:flex; flex-direction:column; }
+.climate-card .climate { flex:1; }
+.climate-card .climate-item { display:flex; flex-direction:column; }
+.climate-card .climate-item .big-value { margin:auto 0; padding:var(--s3) 0; }
 }
 @media(max-width:580px) {
   main { padding:14px 12px; }
@@ -315,6 +318,312 @@ dialog::backdrop { background:#05070cc9; }
   .alert-row { grid-template-columns:1fr; }
   .alert-row button { justify-self:start; }
 }
+
+/* ===== "Scrubs" theme: same layout, new palette and surfaces ===== */
+:root {
+  --bg:#0a1514; --panel:#10201e; --inner:#132623; --line:#21403b;
+  --ink:#e3ebe9; --muted:#97aaa6; --dim:#687c78;
+  --green:#79bfae; --cyan:#7fa6cf; --amber:#d4a25c; --red:#d9766a; --violet:#a597cf;
+  --mint:#79bfae; --coral:#d9766a; --saffron:#d4a25c; --sky:#7fa6cf; --lilac:#a597cf;
+  --num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+}
+body {
+  background:
+    radial-gradient(900px 520px at 8% -8%,rgba(94,234,212,.10),transparent 60%),
+    radial-gradient(800px 500px at 100% 0%,rgba(196,167,255,.08),transparent 55%),
+    radial-gradient(700px 520px at 60% 110%,rgba(255,111,97,.07),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  font-variant-numeric:tabular-nums;
+}
+h1,h2,.gauge-label,.big-value,.tile-value,.vital strong,.bed-status,.clock { font-family:var(--num); }
+h1 { font-weight:600; letter-spacing:.005em; }
+h2 { font-weight:600; letter-spacing:.005em; }
+
+/* each section owns a color, like chart folder tabs */
+.room-group    { --sec:var(--mint); }
+.patient-group { --sec:var(--lilac); }
+.nurse-group   { --sec:var(--coral); }
+.system-group  { --sec:var(--sky); }
+.dashboard-sections { gap:28px; }
+.group-caption { border-bottom:1px solid color-mix(in srgb,var(--sec) 35%,var(--line)); padding-bottom:0; margin-bottom:14px; align-items:flex-end; }
+.group-caption h2 {
+  position:relative; padding:7px 16px 6px 14px; margin-bottom:-1px; font-size:1.12rem;
+  color:#071311; background:var(--sec); border-radius:10px 10px 0 0;
+}
+.group-caption h2::after { content:''; position:absolute; right:-14px; bottom:0; width:14px; height:14px;
+  background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--sec) 14px); }
+.group-caption span { padding-bottom:7px; color:color-mix(in srgb,var(--sec) 55%,var(--muted)); }
+
+/* surfaces: flat, warm-dark, with a thin section-colored crown */
+.card,.tile,.climate-item,.vital {
+  border:1px solid var(--line); border-radius:18px;
+  background:linear-gradient(180deg,#132522,#0f1d1b);
+  box-shadow:0 10px 26px -14px #000c, inset 0 1px 0 #ffffff08;
+}
+.monitor-group .card,.monitor-group .tile { border-top:2px solid color-mix(in srgb,var(--sec) 65%,var(--line)); }
+.safety-panel,.bed-content { border-color:var(--line); border-radius:14px; background:#0c1917; box-shadow:none; }
+.climate-item,.vital { border-radius:14px; background:#0d1a18; box-shadow:none; }
+
+/* state tints use the signal color softly */
+.tile[data-tone=active],.climate-item[data-tone=active],.climate-item[data-tone=alert],.vital[data-tone=active],.bed-card[data-tone=alert] {
+  background:linear-gradient(160deg,color-mix(in srgb,var(--signal) 12%,#10201e),#0d1a18 70%);
+  border-color:color-mix(in srgb,var(--signal) 38%,var(--line));
+  box-shadow:0 10px 26px -14px #000c;
+}
+.tile[data-tone=idle],.tile[data-tone=unavailable],.bed-card[data-tone=idle],.bed-card[data-tone=unavailable],
+.climate-item[data-tone=unavailable],.vital[data-tone=unavailable] {
+  border-color:var(--line); background:linear-gradient(180deg,#112220,#0e1b19);
+}
+.monitor-group .tile[data-tone],.monitor-group .card[data-tone] { border-top-color:color-mix(in srgb,var(--sec) 65%,var(--line)); }
+
+/* icon badges: soft squircles in the section color */
+.icon { border-radius:14px; color:var(--sec,var(--mint)); background:color-mix(in srgb,var(--sec,var(--mint)) 14%,#0d1a18); }
+.tile-top .icon { border-radius:14px; color:var(--signal,var(--sec)); background:color-mix(in srgb,var(--signal,var(--sec)) 14%,#0d1a18); }
+.tile[data-tone=unavailable] .tile-top .icon,.tile[data-tone=idle] .tile-top .icon { color:var(--dim); background:#132522; }
+.logo { --accent:var(--coral); color:var(--coral); border:1px solid color-mix(in srgb,var(--coral) 40%,var(--line)); background:color-mix(in srgb,var(--coral) 12%,#0d1a18); }
+.logo svg { animation:beat 1.6s ease-in-out infinite; transform-origin:center; }
+
+/* chips */
+.chip { border-color:var(--line); background:#0f1e1c; }
+.chip[data-tone=active],.chip[data-tone=vent],.chip[data-tone=alert],.chip[data-tone=danger] {
+  border-color:color-mix(in srgb,var(--signal) 45%,var(--line)); background:color-mix(in srgb,var(--signal) 13%,#0f1e1c);
+}
+.state-chip { color:var(--signal); }
+#connection-badge[data-tone=active] .dot { animation:breathe 2.2s ease-in-out infinite; }
+.room-status[data-tone=alert] .dot,.room-status[data-tone=danger] .dot { animation:blink 1s steps(2,start) infinite; }
+
+/* numbers */
+.big-value { font-weight:600; letter-spacing:-.01em; }
+.big-value small { font-family:"Segoe UI",system-ui,sans-serif; }
+.vital strong { font-size:40px; font-weight:600; }
+#heart-card { --vc:var(--coral); } #spo2-card { --vc:var(--sky); } #surface-card { --vc:var(--saffron); }
+.vital[data-tone=active] strong { color:var(--vc); }
+.vital[data-tone=active] { background:linear-gradient(160deg,color-mix(in srgb,var(--vc) 13%,#10201e),#0d1a18 70%); border-color:color-mix(in srgb,var(--vc) 40%,var(--line)); }
+.vital[data-tone=active] .small-icon { color:var(--vc); }
+#heart-card[data-tone=active] .small-icon { animation:beat 1s ease-in-out infinite; transform-origin:center; }
+#temp-card[data-tone=active] .big-value,#temp-card[data-tone=alert] .big-value { color:var(--saffron); }
+#humidity-card[data-tone=active] .big-value,#humidity-card[data-tone=alert] .big-value { color:var(--sky); }
+.tile-value { font-weight:600; }
+
+/* climate scales */
+.progress-bar { height:6px; background:linear-gradient(90deg,#7fa6cf,#79bfae 40%,#d4a25c 72%,#d9766a); }
+.progress-bar.humidity { background:linear-gradient(90deg,#d4a25c,#79bfae 40%,#7fa6cf 76%,#a597cf); }
+.marker { width:15px; height:15px; border:3px solid #0d1a18; background:var(--ink); box-shadow:0 0 0 1px #ffffff30; }
+
+/* gas dials */
+.dial-needle { stroke:var(--ink); transition:transform .7s cubic-bezier(.3,1.45,.5,1); }
+.dial-hub { fill:#0d1a18; }
+.dial-pictogram { color:var(--sky); } .dial-pictogram.leaf { color:var(--mint); }
+.gas-legend { border-color:var(--line); background:#0c1917; }
+
+/* bed */
+.bed-art { border-right-color:var(--line); background:radial-gradient(ellipse at 45% 74%,rgba(94,234,212,.16),transparent 70%); }
+.bed-card[data-tone=active] .bed-art svg { animation:float 5s ease-in-out infinite; }
+.bed-status { border-color:color-mix(in srgb,var(--signal) 45%,var(--line)); background:color-mix(in srgb,var(--signal) 14%,#0f1e1c); }
+.bed-card[data-tone=alert] .bed-status { animation:blink 1s steps(2,start) infinite; }
+.bed-row { border-top-color:var(--line); }
+
+/* nurse call: alive when active */
+.nurse { --accent:var(--coral); }
+.nurse[data-tone=active] { animation:callglow 1.8s ease-in-out infinite; }
+.nurse[data-tone=active] .tile-top .icon { animation:ring 1.8s ease-in-out infinite; transform-origin:50% 15%; }
+.nurse[data-tone=active] .tile-value { color:var(--coral); }
+
+/* controls */
+.control-option { border-color:var(--line); border-radius:10px; background:#0f1e1c; transition:background-color .15s,border-color .15s,transform .1s; }
+.control-option:hover:not(:disabled) { border-color:color-mix(in srgb,var(--sec,var(--mint)) 55%,var(--line)); background:#152a27; }
+.control-option:active:not(:disabled) { transform:translateY(1px); }
+.control-option[aria-pressed=true] { color:#071311; background:var(--sec,var(--mint)); border-color:var(--sec,var(--mint)); font-weight:600; }
+.log-control[aria-pressed=true] { color:#071311; background:var(--sky); border-color:var(--sky); }
+.alarm-preset select { border-color:var(--line); background:#0f1e1c; }
+.sound-toggle[aria-pressed="true"] { color:#071311; background:var(--mint); border-color:var(--mint); }
+
+/* alerts and logs */
+.alert-row { background:#0f1e1c; border-radius:10px; border-inline-start-color:var(--dim); }
+.alert-row[data-severity="emergency"] { border-inline-start-color:var(--coral); background:color-mix(in srgb,var(--coral) 14%,#0f1e1c); }
+.alert-row[data-severity="high"] { border-inline-start-color:var(--coral); }
+.alert-row[data-severity="warning"] { border-inline-start-color:var(--saffron); }
+.events li { border-color:var(--line); background:#0f1e1c; }
+.events li::before { background:var(--sky); }
+.events li[data-tone=alert]::before { background:var(--saffron); }
+.events li[data-tone=danger]::before { background:var(--coral); }
+.events-empty { border-color:var(--line); background:#0c1917; }
+.system-health > div { padding:10px 12px; border-radius:12px; background:#0c1917; border:1px solid var(--line); }
+.system-health dd { font-weight:600; }
+#monitor-trend .trend-line { stroke:var(--lilac); } #monitor-trend circle { fill:var(--lilac); }
+#monitor-trend .trend-rule { stroke:var(--line); }
+dialog { background:#10201e; border-color:var(--line); }
+
+/* motion */
+.tile,.climate-item,.gauge { transition:transform .2s ease,border-color .3s,background .3s; }
+.tile:hover,.climate-item:hover { transform:translateY(-2px); }
+@keyframes beat { 0%,100% { transform:scale(1); } 14% { transform:scale(1.18); } 28% { transform:scale(.96); } 42% { transform:scale(1.08); } }
+@keyframes breathe { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 60%,transparent); } 60% { box-shadow:0 0 0 6px transparent; } }
+@keyframes blink { 50% { opacity:.4; } }
+@keyframes float { 50% { transform:translateY(-3px); } }
+@keyframes ring { 0%,55%,100% { transform:rotate(0); } 10% { transform:rotate(14deg); } 20% { transform:rotate(-12deg); } 30% { transform:rotate(8deg); } 40% { transform:rotate(-4deg); } }
+@keyframes callglow { 50% { box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 25%,transparent),0 10px 26px -14px #000c; } }
+
+/* ===== Calm pass: fewer effects, quieter color ===== */
+body { background:linear-gradient(180deg,#0d1918 0,#0a1413 420px),#0a1413; }
+.card,.tile { box-shadow:none; background:#0f1d1b; }
+.climate-item,.vital,.safety-panel,.bed-content { background:#0c1716; }
+.card,.tile,.climate-item,.vital { border-color:#1d3532; }
+.monitor-group .card,.monitor-group .tile { border-top:2px solid color-mix(in srgb,var(--sec) 45%,#1d3532); }
+.monitor-group .tile[data-tone],.monitor-group .card[data-tone] { border-top-color:color-mix(in srgb,var(--sec) 45%,#1d3532); }
+/* state: a quiet wash instead of a glowing card */
+.tile[data-tone=active],.climate-item[data-tone=active],.climate-item[data-tone=alert],.vital[data-tone=active],.bed-card[data-tone=alert] {
+  background:color-mix(in srgb,var(--signal) 5%,#0f1d1b); border-color:color-mix(in srgb,var(--signal) 24%,#1d3532); box-shadow:none; }
+.vital[data-tone=active] { background:color-mix(in srgb,var(--vc) 5%,#0c1716); border-color:color-mix(in srgb,var(--vc) 24%,#1d3532); }
+.tile[data-tone=alert],.bed-card[data-tone=alert],.climate-item[data-tone=alert] { border-color:color-mix(in srgb,var(--signal) 55%,#1d3532); }
+/* icons: plain line icons, no colored squircles */
+.icon,.tile-top .icon { width:auto !important; height:auto !important; background:none !important; border:0 !important; border-radius:0; color:var(--muted); }
+.icon svg { width:22px; height:22px; }
+.tile-top .icon svg { width:22px; height:22px; }
+.tile[data-tone=active] .tile-top .icon { color:var(--signal); }
+.logo svg { width:26px; height:26px; color:var(--coral); animation:none; }
+.head-start { gap:10px; }
+/* chips: outline only */
+.chip,.chip[data-tone=active],.chip[data-tone=vent],.chip[data-tone=alert],.chip[data-tone=danger] { background:transparent; }
+.chip[data-tone=active],.chip[data-tone=vent] { border-color:color-mix(in srgb,var(--signal) 30%,#1d3532); }
+.chip[data-tone=alert],.chip[data-tone=danger] { border-color:color-mix(in srgb,var(--signal) 60%,#1d3532); background:color-mix(in srgb,var(--signal) 8%,transparent); }
+.dot,.tile[data-tone=active] .dot,.chip .dot { box-shadow:none !important; }
+/* section tabs: softer */
+.group-caption h2 { color:#0a1413; background:color-mix(in srgb,var(--sec) 88%,#0a1413); }
+.group-caption h2::after { background:radial-gradient(circle at 100% 0,transparent 13.5px,color-mix(in srgb,var(--sec) 88%,#0a1413) 14px); }
+.group-caption { border-bottom-color:color-mix(in srgb,var(--sec) 28%,#1d3532); }
+.group-caption span { color:var(--muted); }
+/* scales: fewer hues */
+.progress-bar { height:4px; background:linear-gradient(90deg,#7fa6cf,#79bfae 45%,#d4a25c 75%,#d9766a); opacity:.75; }
+.progress-bar.humidity { background:linear-gradient(90deg,#d4a25c,#79bfae 45%,#7fa6cf); }
+.marker { width:13px; height:13px; box-shadow:none; }
+.dial-bands { opacity:.8; }
+.dial-pictogram,.dial-pictogram.leaf { color:var(--dim); }
+.bed-art { background:none; }
+.bed-art svg { opacity:.9; }
+.bed-card[data-tone=active] .bed-art svg { animation:none; }
+/* no hover lift */
+.tile:hover,.climate-item:hover { transform:none; }
+.control-option[aria-pressed=true],.sound-toggle[aria-pressed="true"],.log-control[aria-pressed=true] { color:#0a1413; }
+.nurse[data-tone=active] { animation:none; border-color:color-mix(in srgb,var(--coral) 55%,#1d3532); background:color-mix(in srgb,var(--coral) 8%,#0f1d1b); }
+
+/* ===== Anti-slop pass =====
+   Question this screen answers: "Does Room 01 need attention right now?"
+   Hero = Room Status (priority: gas > nurse call > bed exit > ventilation).
+   Tokens: 3 radii, 3 elevation levels, 6-step type scale, 4/8/12/20/32 spacing. */
+:root {
+  --r-lg:12px; --r-md:8px; --r-sm:5px;
+  --e0:none; --e1:0 1px 0 #ffffff07 inset; --e2:0 6px 20px -10px #000b;
+  --s1:4px; --s2:8px; --s3:12px; --s4:20px; --s5:32px;
+  --t-xs:11px; --t-sm:12.5px; --t-md:14px; --t-lg:17px; --t-xl:30px; --t-hero:34px;
+}
+
+/* --- rhythm: tight inside a group, wide between groups --- */
+main { padding:var(--s4) 28px var(--s5); }
+.dashboard-sections { gap:var(--s5); }
+.group-caption { margin-bottom:var(--s3); }
+.room-grid,.patient-grid,.station-grid,.system-grid { gap:var(--s3); }
+
+/* --- radii and elevation from tokens only --- */
+.card,.tile { border-radius:var(--r-lg); box-shadow:var(--e1); }
+.climate-item,.vital,.safety-panel,.bed-content,.gas-legend,.events li,.events-empty,.alert-row { border-radius:var(--r-md); box-shadow:var(--e0); }
+.control-option,.chip,.alarm-preset select,.bed-status { border-radius:var(--r-sm); }
+.group-caption h2 { border-radius:var(--r-md) var(--r-md) 0 0; }
+.group-caption h2::after { display:none; }
+
+/* --- HERO: room status becomes the first thing you read --- */
+.topbar { grid-template-columns:1fr auto; grid-template-areas:"brand right" "hero hero"; row-gap:var(--s3); margin-bottom:var(--s4); }
+.topbar .brand { grid-area:brand; } .topbar .head-right { grid-area:right; }
+.room-status {
+  grid-area:hero; justify-content:flex-start; width:100%; max-width:none; min-height:0;
+  padding:var(--s3) var(--s4); gap:var(--s3); border-radius:var(--r-lg);
+  border:1px solid #1d3532; border-left:6px solid var(--signal); background:#0f1d1b; box-shadow:var(--e2);
+}
+.room-status > span:not(.dot) { color:var(--muted); font-size:var(--t-sm); font-weight:500; text-transform:none; }
+.room-status strong { font-family:var(--num); font-size:var(--t-hero); font-weight:600; line-height:1.1; color:var(--ink); white-space:normal; }
+.room-status .dot { width:12px; height:12px; }
+.room-status[data-tone=active] strong { color:var(--green); }
+.room-status[data-tone=vent] strong { color:var(--cyan); }
+.room-status[data-tone=alert] { background:color-mix(in srgb,var(--signal) 9%,#0f1d1b); }
+.room-status[data-tone=alert] strong { color:var(--amber); }
+.room-status[data-tone=danger] { background:color-mix(in srgb,var(--signal) 13%,#0f1d1b); border-color:color-mix(in srgb,var(--signal) 45%,#1d3532); }
+.room-status[data-tone=danger] strong { color:var(--red); }
+.room-status[data-tone=unavailable] strong { color:var(--muted); }
+h1 { font-size:var(--t-lg); color:var(--muted); font-weight:500; }
+.brand .subtitle { font-size:var(--t-xs); }
+
+/* --- primary vs secondary weight inside Room --- */
+.room-grid { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); }
+.safety { min-height:0; }
+.climate-card { min-height:0; display:flex; flex-direction:column; }
+.climate-card .climate { flex:1; }
+.climate-card .climate-item { display:flex; flex-direction:column; }
+.climate-card .climate-item .big-value { margin:auto 0; padding:var(--s3) 0; }
+.climate-item { min-height:0; padding:var(--s3) var(--s3) var(--s3); }
+.climate .big-value { font-size:48px; margin:var(--s2) 0 var(--s4); }
+
+/* devices: one dense strip, not four equal cards */
+.room-devices { gap:0; margin-top:var(--s3); border:1px solid #1d3532; border-top:2px solid color-mix(in srgb,var(--sec) 45%,#1d3532);
+  border-radius:var(--r-lg); background:#0f1d1b; overflow:hidden; }
+.room-devices > .tile { min-height:0; margin:0; padding:var(--s3) var(--s4) var(--s3); border:0 !important; border-radius:0; box-shadow:none;
+  background:transparent !important; display:flex; flex-direction:column; }
+.room-devices .tile-top { display:flex; justify-content:space-between; align-items:center; }
+.room-devices .tile-details { margin-top:0; }
+.room-devices .device-controls { margin-top:auto; }
+.room-devices .noise .control-option { align-self:flex-start; margin-top:var(--s2); }
+.room-devices > .tile + .tile { border-left:1px solid #1d3532 !important; }
+
+.room-devices .tile h3 { font-size:var(--t-sm); color:var(--muted); font-weight:500; }
+.room-devices .tile-details { padding-top:var(--s1); }
+.room-devices .tile-value { font-size:22px; }
+.room-devices .tile-desc { margin-top:2px; font-size:var(--t-xs); }
+.room-devices .device-controls { margin-top:var(--s2); padding-top:var(--s2); }
+.room-devices > .tile[data-tone=active] .tile-value { color:var(--signal); }
+.room-devices > .tile[data-tone=alert] { box-shadow:inset 0 3px 0 var(--amber) !important; }
+.room-devices .noise .tile-value { margin:var(--s1) 0 2px; }
+
+/* --- patient: heart rate leads --- */
+.patient-grid .vitals { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); gap:var(--s2); }
+#heart-card strong { font-size:54px; }
+#spo2-card strong,#surface-card strong { font-size:34px; }
+.vital { padding:var(--s3); }
+.vital > span:first-child { font-size:var(--t-sm); color:var(--muted); }
+
+/* --- system: a dense table, not eight boxes --- */
+.system-health { gap:0; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:start; }
+.system-health > div { background:none; border:0; border-radius:0; padding:var(--s2) var(--s3); border-top:1px solid #1d3532; }
+.system-health > div:nth-child(-n+4) { border-top:0; }
+.system-health dt { font-size:var(--t-xs); }
+.system-health dd { font-size:var(--t-md); }
+
+/* --- edge states: long real text, empty values, offline --- */
+.tile-desc,.sub,.alert-row strong,.alert-row p,.events li,.history-note,.control-feedback,.bed-row span,.system-health dd { overflow-wrap:anywhere; }
+.alert-row > div { min-width:0; }
+.events li span { min-width:0; overflow-wrap:anywhere; }
+.big-value,.vital strong,.tile-value { white-space:nowrap; }
+.card[data-tone=unavailable] .big-value,.vital[data-tone=unavailable] strong,.tile[data-tone=unavailable] .tile-value { color:var(--dim); }
+.alert-list > li.sub { padding:var(--s3); border:1px dashed #1d3532; border-radius:var(--r-md); }
+.events-empty { border-style:dashed; }
+
+@media(max-width:1160px) {
+  .room-devices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .room-devices > .tile:nth-child(3) { border-left:0 !important; }
+  .room-devices > .tile:nth-child(n+3) { border-top:1px solid #1d3532 !important; }
+  .patient-grid .vitals { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:620px) {
+  .topbar { grid-template-areas:"brand right" "hero hero"; }
+  .room-status strong { font-size:24px; }
+  .room-grid { grid-template-columns:1fr; }
+  .patient-grid .vitals { grid-template-columns:1fr 1fr; }
+  .patient-grid .vitals #heart-card { grid-column:1/-1; }
+  .system-health { grid-template-columns:1fr 1fr; }
+  .system-health > div:nth-child(-n+4) { border-top:1px solid #1d3532; }
+  .system-health > div:nth-child(-n+2) { border-top:0; }
+}
+.station-grid > .nurse { justify-content:flex-start; align-self:start; }
+.station-grid > .nurse .device-controls { margin-top:var(--s3); }
 </style>
 </head>
 <body>
@@ -325,12 +634,12 @@ dialog::backdrop { background:#05070cc9; }
   <defs><path id="gas-dial-arc" d="M28.7 122.7 A78 78 0 1 1 175.3 122.7" pathLength="100"/></defs>
   <symbol id="gas-dial-bands" viewBox="0 0 204 138">
     <g fill="none" stroke-width="11" stroke-linecap="round">
-      <use href="#gas-dial-arc" stroke="#3bdd72" stroke-dasharray="9 91" stroke-dashoffset="-1"/>
-      <use href="#gas-dial-arc" stroke="#82df71" stroke-dasharray="9 91" stroke-dashoffset="-14"/>
-      <use href="#gas-dial-arc" stroke="#4cbef2" stroke-dasharray="21 79" stroke-dashoffset="-26.5"/>
-      <use href="#gas-dial-arc" stroke="#f1cc57" stroke-dasharray="8.6 91.4" stroke-dashoffset="-51"/>
-      <use href="#gas-dial-arc" stroke="#ed9f42" stroke-dasharray="8.7 91.3" stroke-dashoffset="-63.1"/>
-      <use href="#gas-dial-arc" stroke="#f25b68" stroke-dasharray="22.5 77.5" stroke-dashoffset="-75.5"/>
+      <use href="#gas-dial-arc" stroke="#79bfae" stroke-dasharray="9 91" stroke-dashoffset="-1"/>
+      <use href="#gas-dial-arc" stroke="#9cc9a9" stroke-dasharray="9 91" stroke-dashoffset="-14"/>
+      <use href="#gas-dial-arc" stroke="#7fa6cf" stroke-dasharray="21 79" stroke-dashoffset="-26.5"/>
+      <use href="#gas-dial-arc" stroke="#d8bd7a" stroke-dasharray="8.6 91.4" stroke-dashoffset="-51"/>
+      <use href="#gas-dial-arc" stroke="#d4a25c" stroke-dasharray="8.7 91.3" stroke-dashoffset="-63.1"/>
+      <use href="#gas-dial-arc" stroke="#d9766a" stroke-dasharray="22.5 77.5" stroke-dashoffset="-75.5"/>
     </g>
   </symbol>
   <symbol id="i-thermometer" viewBox="0 0 24 24"><path d="M9 14.7V5a3 3 0 0 1 6 0v9.7a5 5 0 1 1-6 0Z M12 8v10"/><circle cx="12" cy="18" r="1"/></symbol>
@@ -488,13 +797,13 @@ dialog::backdrop { background:#05070cc9; }
       <div class="bed-content">
         <div class="bed-art" aria-hidden="true">
           <svg viewBox="0 0 250 137">
-            <defs><linearGradient id="bedcolor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b7efff"/><stop offset="1" stop-color="#3a83d8"/></linearGradient></defs>
-            <ellipse cx="125" cy="124" rx="110" ry="9" fill="#168ff5" opacity=".17"/>
-            <path d="M24 37Q26 25 38 25H51Q62 27 62 38V110H24ZM192 48Q195 41 206 41H219Q228 42 228 52V111H192Z" fill="url(#bedcolor)" stroke="#b5eaff" stroke-width="3"/>
-            <path d="M48 76Q102 61 200 77L208 99H47Z" fill="url(#bedcolor)" stroke="#93d8fa" stroke-width="3"/>
-            <path d="M47 78Q58 63 94 71L109 82H47Z" fill="#f5fcff"/>
-            <rect x="42" y="97" width="183" height="14" rx="4" fill="#348bd4" stroke="#b3e8ff" stroke-width="2"/>
-            <path d="M47 109V131M217 109V131" stroke="#9be5ff" stroke-width="7" stroke-linecap="round"/>
+            <defs><linearGradient id="bedcolor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d3ebe4"/><stop offset="1" stop-color="#4f8f84"/></linearGradient></defs>
+            <ellipse cx="125" cy="124" rx="110" ry="9" fill="#79bfae" opacity=".16"/>
+            <path d="M24 37Q26 25 38 25H51Q62 27 62 38V110H24ZM192 48Q195 41 206 41H219Q228 42 228 52V111H192Z" fill="url(#bedcolor)" stroke="#bcd9d2" stroke-width="3"/>
+            <path d="M48 76Q102 61 200 77L208 99H47Z" fill="url(#bedcolor)" stroke="#9fcac0" stroke-width="3"/>
+            <path d="M47 78Q58 63 94 71L109 82H47Z" fill="#eef5f3"/>
+            <rect x="42" y="97" width="183" height="14" rx="4" fill="#3f776e" stroke="#bcd9d2" stroke-width="2"/>
+            <path d="M47 109V131M217 109V131" stroke="#9fcac0" stroke-width="7" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="bed-info"><span class="bed-label">Patient Bed</span><strong class="bed-status" id="bed_weight">--</strong><div class="bed-row"><span>Occupancy</span><span id="bed-occupancy">Waiting</span></div><div class="bed-row"><span>Last Change</span><span id="bed-time">--</span></div></div>
@@ -800,14 +1109,14 @@ function drawChart() {
   const range=Math.max(max-min,selected==='temp'||selected==='humidity'?2:15);
   const low=(min+max-range)/2, high=low+range;
   $('chart-empty').hidden=points.length>0;
-  ctx.strokeStyle='#323b49';ctx.fillStyle='#b2bbc9';ctx.font='10px Segoe UI,sans-serif';
+  ctx.strokeStyle='#21403b';ctx.fillStyle='#9fbab4';ctx.font='10px Segoe UI,sans-serif';
   for (let i=0;i<4;i++) {
     const y=top+(bottom-top)*i/3;
     ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
     if (points.length) ctx.fillText((high-i*range/3).toFixed(selected==='temp'?1:0),1,y+3);
   }
   if (!points.length) return;
-  ctx.strokeStyle='#48c1fc';ctx.lineWidth=2;ctx.fillStyle='#48c1fc';
+  ctx.strokeStyle='#79bfae';ctx.lineWidth=2;ctx.fillStyle='#79bfae';
   let priorTime=0,x,y;
   ctx.beginPath();
   points.forEach(([time,value],i)=>{

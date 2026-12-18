@@ -2,7 +2,9 @@
 
 An ESP32-based university prototype for room monitoring, bedside status and nurse-call alerts. The room keeps sensing and controlling its local outputs when Wi-Fi is unavailable. Node-RED presents the room over a local MQTT connection.
 
-![Smart Hospital Room dashboard during a prototype demonstration](dashboard/preview.png)
+![Smart Hospital Room dashboard](dashboard/preview.png)
+
+*Dashboard screenshot taken with simulated readings.*
 
 ## What it does
 
@@ -20,6 +22,16 @@ flowchart LR
     NR <--> DB["SQLite"]
     NR <-->|"HTTP and WebSocket"| UI["Browser dashboard"]
 ```
+
+## The prototype
+
+| Room model | Room from above |
+| --- | --- |
+| ![Hospital room model with bed, bedside display and sensors](docs/images/room-model.jpg) | ![Top view of the hospital room model](docs/images/room-top-view.jpg) |
+
+| ESP32 and sensors on the breadboard | Wiring panel |
+| --- | --- |
+| ![ESP32 and sensor modules on the breadboard](docs/images/esp32-breadboard.jpg) | ![Wiring panel of the prototype](docs/images/wiring-panel.jpg) |
 
 ## Run and inspect the project
 
